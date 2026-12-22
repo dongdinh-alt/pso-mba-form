@@ -1,0 +1,46 @@
+/* PSO MBA · branding on top of wmba-form.css (Western MBA layout, PSO purple instead of WSU red). */
+.wmba {
+  --ink: #260841;
+  --brand: #4E2A84;        /* PSO MBA purple */
+  --brand-dark: #3A1F63;
+  --brand-wash: #EFEEF8;
+  --light-blue: #E6E3F0;
+  --violet-wash: #F3F1F8;
+}
+.wmba ::selection { background: rgba(78, 42, 132, .2); }
+
+/* Banner: header photo with a deep-purple overlay */
+.wmba-banner { background: #260841; }
+.wmba-banner-img { object-position: 50% 12%; }   /* desktop: frame the three faces (y 10–41% of the photo) */
+@media (max-width: 640px) { .wmba-banner-img { object-position: 50% 30%; } }
+.wmba-banner::after { background:
+  linear-gradient(to top, rgba(38, 8, 65, .92) 0%, rgba(38, 8, 65, .62) 45%, rgba(38, 8, 65, .3) 75%),
+  linear-gradient(to bottom, rgba(38, 8, 65, .6) 0%, rgba(38, 8, 65, .25) 28%, rgba(38, 8, 65, 0) 45%); }
+.wmba-brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.wmba-brand .wmba-logo { color: #fff; flex: none; }
+
+/* Shared additions */
+.wmba-grid > .wmba-subh:first-child { margin-top: 0 !important; padding-top: 0; border-top: 0; }
+.wmba-subh-help { margin: -8px 0 0; }
+.wmba-intro-sub { margin: -8px 0 16px; }
+.wmba-helpline { text-align: center; margin: 24px 0 0; }
+.wmba-done-next { margin: 40px 0 0 !important; }
+.wmba-done .wmba-timeline { margin-top: 16px; }
+
+.wmba-dialog .wmba-btn.is-primary { background: #4E2A84; }
+.wmba-dialog .wmba-btn.is-primary:hover { background: #3A1F63; }
+
+/* Body text: neutral grey scale (user, 2026-12-16). Headings keep the brand ink. */
+.wmba, .wmba-dialog {
+  --ink: #1F1F1F;                       /* 16.5:1 on white */
+  --ink-88: rgba(31, 31, 31, .92);
+  --ink-64: rgba(31, 31, 31, .76);      /* secondary text: 7.5:1 on white */
+  --ink-48: rgba(31, 31, 31, .64);      /* placeholders: 4.7:1 on the input fill */
+  --ink-32: rgba(31, 31, 31, .32);
+  --ink-16: rgba(31, 31, 31, .16);
+  --ink-8: rgba(31, 31, 31, .08);
+  --ink-4: rgba(31, 31, 31, .04);
+  --ink-head: #260841;
+}
+.wmba-main h2, .wmba-main h3, .wmba-main h4, .wmba-dialog h3 { color: var(--ink-head); }
+.wmba-dialog { color: var(--ink); }
