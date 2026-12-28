@@ -15,10 +15,11 @@
     maxFileMB: 10,
     assetsUrl: 'assets/',
     privacyUrl: 'https://pso.edu.vn/chinh-sach-bao-mat',
+    termsUrl: 'https://isb.edu.vn/dieu-khoan-su-dung',
     contact: ['Phòng Tuyển sinh PSO MBA', 'PSO MBA Admissions'],
     helpEmail: 'admission@pso.edu.vn',
     helpPhone: '0902 893 823',
-    storageKey: 'pso-mba-draft-v3',
+    storageKey: 'pso-mba-draft-v4',   // v4: cam kết C1, C2 đổi nội dung, không giữ dấu tick của bản nháp cũ
   }, window.WMBA_CONFIG || {});
 
 
@@ -194,7 +195,7 @@
   // State
   // ---------------------------------------------------------------------------
   const blankRow = {
-    S01: () => ({ level: '', status: '', year: '', award: { d: '', m: '', y: '' }, major: '', school: '', field: '', mode: '', gpa: '', scale: '10' }),
+    S01: () => ({ level: '', status: '', year: '', award: { d: '', m: '', y: '' }, major: '', school: '', mode: '', gpa: '', scale: '10' }),
   };
   const emptyDate = () => ({ d: '', m: '', y: '' });
   function initialState() {
@@ -204,8 +205,8 @@
       A04: 'VN', A02: '', A05: '', A01: '', A03: { cc: '+84', num: '' },
       S01: [blankRow.S01()], S03: '', S05: '', S09: '', S10: '', S06: { L: '', R: '', W: '', S: '' }, S07: emptyDate(), S08: { m: '', y: '' },
       W01: '', W02: '', W03: '', W04: '', W05: '', W06: '',
-      X01: 'no', X02: [], X03: [], Q01: [], Q08: [], Q08_other: '', Q09: { name: '', cohort: '', phone: '' },
-      C1: false, C2: false, C3: false, C4: false,
+      X01: 'no', X02: [], X03: [], Q08: [], Q08_other: '', Q09: { name: '', cohort: '', phone: '' },
+      C1: false, C2: false,
       _utm: {}, _key: uid(),
     };
   }
@@ -317,7 +318,6 @@
   const OPTIONAL = ['(không bắt buộc)', '(optional)'];
   const ESSAYS = [];
   const note = html => `<aside class="wmba-info"><p>${html}</p></aside>`;
-  const PRE_MBA = '<strong>You will take the Pre-MBA foundation.</strong> Four subjects: Principles of Management, Finance, Economics (Macro–Micro) and Marketing, completed within 3 months. Admissions will guide you after reviewing your application.';
 
   // Chứng chỉ tiếng Anh theo mockup: một lựa chọn TOEFL iBT, thêm EAP (không có thang điểm cố định)
   delete SCALES.toefl_2026;
@@ -359,8 +359,8 @@
     },
     { code: 'U09', label: ['CV / Resume', 'CV / Resume'], note: 'Education, languages, work experience, awards, references', kinds: ['pdf'], max: 1, required: () => true },
     ...DEGREE_DOCS,
-    { code: 'U05', label: ['Chứng chỉ tiếng Anh', 'English certificate'], note: 'IELTS, TOEFL, PTE, VSTEP, PEIC, Aptis or EAP', kinds: ['pdf', 'image'], max: 1, required: () => hasCert(), show: () => state.S03 !== 'none' },
-    { code: 'U06', label: 'Exemption evidence', note: 'CFA / ACCA / CPA Australia certificate, or Master’s degree and transcript', kinds: ['pdf'], max: 3, required: () => true, show: exemption },
+    { code: 'U05', label: ['Chứng chỉ tiếng Anh', 'English certificate'], note: 'IELTS, TOEFL, PTE, VSTEP, PEIC, Aptis or EAP', kinds: ['pdf', 'image'], max: 1, required: () => false, show: () => state.S03 !== 'none' },
+    { code: 'U06', label: 'Exemption evidence', note: 'CFA / ACCA / CPA Australia certificate, or Master’s degree and transcript', kinds: ['pdf'], max: 3, required: () => false, show: exemption },
     { code: 'U07', label: ['Tài liệu khác', 'Other documents'], note: 'Any additional documents', kinds: ['pdf', 'image'], max: 3, required: () => false },
   ];
   const DOC_BY_CODE = Object.fromEntries(DOCS.map(d => [d.code, d]));
@@ -407,7 +407,7 @@
           },
         },
         { type: 'heading', label: ['Thông tin liên hệ', 'Contact details'] },
-        { code: 'P03', width: 'half', label: ['Email', 'Email'], type: 'email', required: true, autocomplete: 'email', help: 'For your confirmation email and offer letter.', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : ['Email chưa đúng định dạng', 'Please enter a valid email address.'], dyn: v => emailSuggest(v) },
+        { code: 'P03', width: 'half', label: ['Email', 'Email'], type: 'email', required: true, autocomplete: 'email', help: 'For admissions updates and your offer letter.', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : ['Email chưa đúng định dạng', 'Please enter a valid email address.'], dyn: v => emailSuggest(v) },
         { code: 'A03', width: 'half', label: ['Số di động', 'Mobile phone'], type: 'phone', required: true, validate: mobileRule },
         { code: 'P10', label: 'Zalo', short: 'On Zalo', type: 'checks', options: [{ v: 'yes', label: 'This number is on Zalo' }] },
         { code: 'P09', width: 'half', label: ['LinkedIn', 'LinkedIn profile'], type: 'url', placeholder: 'linkedin.com/in/…', optional: true, validate: v => /linkedin\.com\/.+/i.test(v) ? '' : ['Link LinkedIn chưa đúng', 'Please enter a valid LinkedIn URL.'] },
@@ -437,7 +437,6 @@
             },
             { key: 'major', code: 'S01_major', width: 'half', label: ['Chuyên ngành', 'Major'], type: 'text', required: true },
             { key: 'school', code: 'S01_school', width: 'half', label: ['Trường', 'School / University'], type: 'text', required: true, placeholder: 'Full name of the university' },
-            { key: 'field', code: 'S01_field', label: 'Field of study', type: 'radio', required: true, options: [{ v: 'business', label: 'Business, Economics or Management' }, { v: 'other', label: 'Other field' }] },
             { key: 'mode', code: 'S01_mode', label: 'Study mode', type: 'select', required: true, options: [
               { v: 'fulltime_vn', label: 'Full-time, in Vietnam' },
               { v: 'joint_vn', label: 'International joint programme in Vietnam (e.g. RMIT, WSU Vietnam)' },
@@ -447,8 +446,6 @@
             { key: 'scale', code: 'S01_scale', width: 'half', label: 'Grading scale', type: 'select', options: [{ v: '10', label: 'Out of 10' }, { v: '4', label: 'Out of 4' }, { v: '100', label: 'Out of 100' }] },
           ],
         },
-        // Pre-MBA: chỉ khi không có bằng nào (Cử nhân hoặc cao hơn) thuộc khối Kinh tế
-        { type: 'info', show: () => state.S01.some(r => r.field === 'other') && !state.S01.some(r => r.field === 'business'), html: () => note(PRE_MBA) },
         { type: 'heading', label: ['Trình độ tiếng Anh', 'English proficiency'] },
         { code: 'S03', label: ['Chứng chỉ tiếng Anh', 'English certificate'], type: 'select', required: true, placeholder: ['Chọn chứng chỉ', 'Select an option'], options: ENGLISH,
           help: 'iPT/VEPT are not accepted. Graduates of RMIT or WSU in Vietnam still need IELTS 5.5.' },
@@ -517,10 +514,6 @@
           options: opt([['Integrated Business Experience'], ['Frontiers of Branding'], ['Leading for Social Impact'], ['Information for Decision Making'], ['Managing Information System'], ['Strategic Business Management']]),
           validate: v => v.length > 2 ? ['Chọn tối đa 2 môn', 'Please select up to 2 subjects.'] : '' },
         { type: 'info', show: exemption, html: () => note('All supporting evidence must be submitted before Orientation Day. Exemptions are not considered once you have started the programme. Upload your evidence in Step 5.') },
-        { type: 'heading', label: 'Alumni' },
-        { code: 'Q01', label: 'Are you a graduate of any of the following?', short: 'Alumni', type: 'checks', required: true,
-          options: [{ v: 'UEH', label: 'UEH (full-time)' }, { v: 'ISB', label: 'ISB' }, { v: 'none', label: 'Neither' }],
-          validate: v => v.includes('none') && v.length > 1 ? ['“Neither” không chọn cùng mục khác', '“Neither” can’t be combined with another option.'] : '' },
         { type: 'heading', label: 'How did you hear about the programme?' },
         {
           code: 'Q08', label: 'Channels', short: ['Kênh biết đến', 'Heard about us via'], type: 'checks', optional: true, help: ['Có thể chọn nhiều kênh.', 'Select all that apply.'],
@@ -542,20 +535,20 @@
       fields: [
         { type: 'uploads' },
         { type: 'heading', label: ['Cam kết', 'Declaration'] },
-        { type: 'consents', items: ['C1', 'C2', 'C3', 'C4'] },
+        { type: 'consents', items: ['C1', 'C2'] },
       ],
     },
   ];
 
-  const CONSENT_KEYS = ['C1', 'C2', 'C3', 'C4'];
-  const PRIVACY = ['Chính sách bảo mật', 'Privacy Policy'];
-  const CONSENT_LINKS = { privacy: `<a href="${esc(CONFIG.privacyUrl)}" target="_blank" rel="noopener">Personal Data Privacy Policy</a>` };
+  // Cam kết: giống 100% Western MBA (feedback BRD 28/12/2026)
+  const CONSENT_KEYS = ['C1', 'C2'];
   const CONSENTS = {
-    C1: 'I have read and understood the PSO MBA admission requirements.',
-    C2: ['Tôi cam kết thông tin khai là đúng sự thật.', 'I confirm that the information I have provided is true and accurate.'],
-    C3: 'I understand PSO MBA is an intensive programme requiring at least 25 study hours per week (15 hours in class and 10 hours of self-study), and I commit to making time for it.',
-    C4: 'I have read and agree to the {privacy} of PSO and its admissions partners, and consent to the use of my personal information for educational consulting, admissions and student support.',
+    C1: ['Tôi cam kết thông tin khai là đúng sự thật.', 'I confirm that the information I have provided is true and accurate.'],
+    C2: ['Khi gửi biểu mẫu này, tôi xác nhận đã đọc và đồng ý với {privacy}, {terms} của PSO và của các đối tác tuyển sinh. Tôi đồng ý cho phép thu thập và sử dụng thông tin cá nhân cho mục đích tư vấn giáo dục, hướng dẫn tuyển sinh và hỗ trợ học viên.', 'By submitting this form, you confirm that you have read and agreed to our {privacy}, {terms}, and those of our admissions partners. You consent to the collection and use of your personal information for educational consulting, admissions guidance, and student support purposes.'],
   };
+  const consentLink = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener">${tx(label)}</a>`;
+  const CONSENT_LINKS = { privacy: consentLink(CONFIG.privacyUrl, ['Chính sách bảo mật', 'Privacy Policy']), terms: consentLink(CONFIG.termsUrl, ['Điều khoản sử dụng', 'Data Usage Terms']) };
+  const PRIVACY = ['Chính sách bảo mật dữ liệu cá nhân', 'Personal Data Privacy Policy'];
   const DEPENDENTS = { P07: ['P06', 'P08'], P06: ['P08'], 'S06.L': ['S05'], 'S06.R': ['S05'], 'S06.W': ['S05'], 'S06.S': ['S05'] };   // lỗi của ô sau phụ thuộc giá trị ô trước
   const CHILDREN = { P07: ['P05'], A04: ['A02', 'A05'], A02: ['A05'], S03: ['S05', 'S06', 'S09', 'S10'], X01: ['X02', 'X03'] };   // đổi ô cha → nhập lại ô con
 
@@ -1157,7 +1150,7 @@
   function renderDone() {
     printEl.innerHTML = `<section class="wmba-card"><h2>${tx(['Tóm tắt hồ sơ', 'Application summary'])} ${esc(submitted.code)}</h2><p class="wmba-lead">${esc(submitted.at)}</p>${reviewSections(false)}</section>`;
     const steps = [
-      ['Application review', 'PSO MBA Admissions reviews your application and contacts you within [X] working days.'],
+      ['Application review', 'PSO MBA Admissions reviews your application and contacts you within 7 working days.'],
       ['Receive your Offer Letter', 'Sent to your registered email, with the list of hard-copy documents to submit.'],
       ['Confirm your enrolment', 'Pay the enrolment fee of 11,000,000 VND (deducted from your tuition) and submit notarised copies of your documents at PSO Institute, 05 Truong Quoc Dung, Phu Nhuan Ward, Ho Chi Minh City (8:00–12:00 and 13:00–17:00, Monday to Friday).'],
       ['Orientation Day', 'Meet your cohort and lecturers, and begin your PSO MBA journey.'],
